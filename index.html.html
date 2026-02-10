@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Autobiography - GameBoy Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gb-dark: #0f380f;
+            --gb-mid-dark: #306230;
+            --gb-mid-light: #8bac0f;
+            --gb-light: #9bbc0f;
+            --gb-screen: #9bbc0f;
+            --pixel-size: 4px;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            color: var(--gb-dark);
+        }
+
+
+        .gameboy-container {
+            width: 750px;          /* bigger */
+            height: 1150px;        /* keep vertical GameBoy feel */
+            max-width: 98vw;
+            max-height: 98vh;
+
+            background: linear-gradient(145deg, #d4d4d4 0%, #a8a8a8 100%);
+            padding: 60px 60px 140px;
+            border-radius: 36px;
+
+            box-shadow: 
+                0 70px 140px rgba(0,0,0,0.7),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2),
+                inset 0 2px 5px rgba(255, 255, 255, 0.3);
+
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+
+
+
+        .brand {
+            text-align: center;
+            margin-bottom: 2vh;
+            font-size: clamp(12px, 1.5vw, 18px);
+            letter-spacing: 0.8vw;
+            color: #666;
+            text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .screen-border {
+            background: linear-gradient(145deg, #3a3a3a 0%, #1a1a1a 100%);
+            padding: 3vh 3vw;
+            border-radius: 6px;
+            box-shadow: 
+                inset 0 4px 8px rgba(0, 0, 0, 0.8),
+                0 2px 4px rgba(255, 255, 255, 0.1);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            background: var(--gb-screen);
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                inset 0 2px 10px rgba(15, 56, 15, 0.3),
+                0 1px 2px rgba(255, 255, 255, 0.2);
+            animation: screenGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes screenGlow {
+            0%, 100% { box-shadow: inset 0 2px 10px rgba(15, 56, 15, 0.3), 0 1px 2px rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: inset 0 2px 15px rgba(15, 56, 15, 0.4), 0 1px 3px rgba(255, 255, 255, 0.3); }
+        }
+
+        .scanlines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent 0px,
+                transparent 2px,
+                rgba(15, 56, 15, 0.1) 2px,
+                rgba(15, 56, 15, 0.1) 4px
+            );
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .title-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .title {
+            font-size: clamp(24px, 4vw, 48px);
+            margin-bottom: 4vh;
+            line-height: 1.6;
+            color: var(--gb-dark);
+            text-shadow: 3px 3px 0 var(--gb-mid-light);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .subtitle {
+            font-size: clamp(12px, 1.5vw, 20px);
+            margin-bottom: 5vh;
+            color: var(--gb-mid-dark);
+        }
+
+        .start-text {
+            font-size: clamp(14px, 2vw, 24px);
+            color: var(--gb-mid-dark);
+            animation: blink 1.5s step-end infinite;
+        }
+
+            .credit-text {
+        font-size: 10px;
+        margin-top: 20px;
+        color: var(--gb-mid-dark);
+        opacity: 0.8;
+        letter-spacing: 2px;
+        }
+
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .media-grid {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .media-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .media-grid::-webkit-scrollbar-track {
+            background: var(--gb-mid-light);
+        }
+
+        .media-grid::-webkit-scrollbar-thumb {
+            background: var(--gb-dark);
+            border-radius: 3px;
+        }
+
+        .media-item {
+            background: var(--gb-mid-dark);
+            padding: 2vh 1vw;
+            border: 3px solid var(--gb-dark);
+            cursor: pointer;
+            transition: all 0.1s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 15vh;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .media-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gb-mid-dark);
+            opacity: 0.85;
+            z-index: 1;
+            transition: opacity 0.1s;
+        }
+
+        .media-item:hover::before {
+            opacity: 0.7;
+        }
+
+        .media-item > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .media-item[data-media="music"] {
+            background-image: url('https://hips.hearstapps.com/hmg-prod/images/michael-jackson-performs-in-concert-circa-1986-news-photo-1690832280.jpg?crop=0.694xw:1.00xh;0.117xw,0&resize=1200:*');
+        }
+
+        .media-item[data-media="tom-jerry"] {
+            background-image: url('https://static.wikia.nocookie.net/tomandjerry/images/6/6b/Tomandjerrytales-1-.jpg/revision/latest?cb=20231016230722');
+        }
+
+        .media-item[data-media="adventure"] {
+            background-image: url('https://images.squarespace-cdn.com/content/v1/54fc8146e4b02a22841f4df7/1503538406982-OOD7PC8BL3DLWBHEFRLW/adve.jpg');
+        }
+
+        .media-item[data-media="gravity"] {
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7yNTdelgFHQyoPG4aDTmxNplzcqGMGnnJsA&s');
+        }
+
+        .media-item[data-media="nfs"] {
+            background-image: url('https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=400');
+        }
+
+        .media-item[data-media="mk"] {
+            background-image: url('https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400');
+        }
+
+        .media-item[data-media="nate"] {
+            background-image: url('https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400');
+        }
+
+        .media-item[data-media="sports"] {
+            background-image: url('https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400');
+        }
+
+        .media-item:hover {
+            background: var(--gb-dark);
+            color: var(--gb-light);
+            transform: scale(0.95);
+        }
+
+        .media-item:active {
+            transform: scale(0.9);
+        }
+
+        .media-icon {
+            font-size: clamp(32px, 5vw, 64px);
+            margin-bottom: 2vh;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .media-item:nth-child(2) .media-icon { animation-delay: 0.2s; }
+        .media-item:nth-child(3) .media-icon { animation-delay: 0.4s; }
+        .media-item:nth-child(4) .media-icon { animation-delay: 0.6s; }
+        .media-item:nth-child(5) .media-icon { animation-delay: 0.8s; }
+        .media-item:nth-child(6) .media-icon { animation-delay: 1s; }
+        .media-item:nth-child(7) .media-icon { animation-delay: 1.2s; }
+        .media-item:nth-child(8) .media-icon { animation-delay: 1.4s; }
+
+        .media-name {
+            font-size: clamp(8px, 1.2vw, 16px);
+            line-height: 1.4;
+        }
+
+        .detail-view {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 25vh;
+            background-size: cover;
+            background-position: center;
+            border: 3px solid var(--gb-dark);
+            margin-bottom: 2vh;
+            position: relative;
+        }
+
+        .detail-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gb-mid-dark);
+            opacity: 0.3;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .detail-header {
+            font-size: clamp(12px, 2vw, 24px);
+            margin-bottom: 3vh;
+            padding-bottom: 2vh;
+            border-bottom: 3px solid var(--gb-dark);
+            color: var(--gb-dark);
+        }
+
+        .detail-content {
+            flex: 1;
+            overflow-y: auto;
+            font-size: clamp(10px, 1.5vw, 18px);
+            line-height: 1.8;
+            color: var(--gb-mid-dark);
+        }
+
+        .detail-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .detail-content::-webkit-scrollbar-track {
+            background: var(--gb-mid-light);
+        }
+
+        .detail-content::-webkit-scrollbar-thumb {
+            background: var(--gb-dark);
+            border-radius: 2px;
+        }
+
+        .back-button {
+            margin-top: 2vh;
+            padding: 2vh 3vw;
+            background: var(--gb-dark);
+            color: var(--gb-light);
+            border: none;
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(10px, 1.5vw, 18px);
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .back-button:hover {
+            background: var(--gb-mid-dark);
+            transform: scale(0.95);
+        }
+
+        .back-button:active {
+            transform: scale(0.9);
+        }
+
+        .controls {
+            margin-top: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 80px;  /* more horizontal spacing */
+        }
+
+
+        .dpad {
+            width: 180px;
+            height: 180px;
+            position: relative;
+            margin-left: -30px;   /* shifts it left */
+        }
+
+
+        .dpad-btn {
+            position: absolute;
+            width: 33.33%;
+            height: 33.33%;
+            background: linear-gradient(145deg, #2a2a2a, #111);
+            border: none;
+            cursor: pointer;
+            box-shadow: 
+                0 6px 10px rgba(0, 0, 0, 0.5),
+                inset 0 2px 3px rgba(255, 255, 255, 0.08);
+            transition: all 0.1s ease;
+        }
+
+        .dpad-center {
+            left: 33.33%;
+            top: 33.33%;
+            background: #0d0d0d;
+            border-radius: 4px;
+            box-shadow:
+                inset 0 2px 6px rgba(0,0,0,0.6),
+                0 2px 4px rgba(0,0,0,0.4);
+        }
+
+
+        .dpad-btn:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 1px 2px rgba(0, 0, 0, 0.4),
+                inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .dpad-up { top: 0; left: 33.33%; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); }
+        .dpad-down { bottom: 0; left: 33.33%; clip-path: polygon(0% 0%, 100% 0%, 50% 100%); }
+        .dpad-left { left: 0; top: 33.33%; clip-path: polygon(0% 50%, 100% 0%, 100% 100%); }
+        .dpad-right { right: 0; top: 33.33%; clip-path: polygon(0% 0%, 100% 50%, 0% 100%); }
+        .dpad-center { 
+            left: 33.33%; 
+            top: 33.33%; 
+            background: #1a1a1a;
+            pointer-events: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: clamp(20px, 3vw, 40px);
+            transform: rotate(-15deg);
+        }
+
+        .action-btn {
+            width: clamp(60px, 8vw, 100px);
+            height: clamp(60px, 8vw, 100px);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #8b2a2a, #5a1a1a);
+            border: none;
+            cursor: pointer;
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(12px, 1.5vw, 20px);
+            color: rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 4px 8px rgba(0, 0, 0, 0.4),
+                inset 0 1px 2px rgba(255, 255, 255, 0.2);
+            transition: all 0.1s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95) translateY(1px);
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.4),
+                inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-select {
+            position: absolute;
+            bottom: 4vh;
+            left: 50%;
+            transform: translateX(-50%) rotate(-15deg);
+            display: flex;
+            gap: clamp(15px, 2vw, 30px);
+        }
+
+        .small-btn {
+            width: clamp(50px, 7vw, 90px);
+            height: clamp(18px, 2.5vh, 30px);
+            border-radius: 12px;
+            background: linear-gradient(145deg, #3a3a3a, #2a2a2a);
+            border: none;
+            cursor: pointer;
+            font-family: 'Press Start 2P', cursive;
+            font-size: clamp(8px, 1vw, 14px);
+            color: rgba(255, 255, 255, 0.4);
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.4),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            transition: all 0.1s;
+        }
+
+        .small-btn:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 1px 2px rgba(0, 0, 0, 0.4),
+                inset 0 2px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .power-indicator {
+            position: absolute;
+            top: 3vh;
+            right: 5vw;
+            width: clamp(10px, 1.5vw, 20px);
+            height: clamp(10px, 1.5vw, 20px);
+            border-radius: 50%;
+            background: #ff0000;
+            box-shadow: 0 0 15px #ff0000, inset 0 1px 2px rgba(255, 255, 255, 0.3);
+            animation: powerBlink 3s ease-in-out infinite;
+        }
+
+        @keyframes powerBlink {
+            0%, 90%, 100% { opacity: 1; }
+            95% { opacity: 0.3; }
+        }
+
+        .screen-text {
+            font-size: 7px;
+            line-height: 1.6;
+            color: var(--gb-dark);
+            margin-bottom: 8px;
+        }
+
+        .active {
+            display: flex !important;
+        }
+
+        .media-grid.active {
+            display: grid !important;
+        }
+
+/* Make the screen a stable viewport */
+/* --- LOCK THE SCREEN SIZE --- */
+.screen-border{
+  flex: 0 0 auto;              /* stop flex from resizing it */
+  width: min(700px, 100%);     /* fixed-ish width, still responsive */
+  height: 700px;               /* <-- pick the screen size you want */
+  margin: 0 auto;              /* center it in the GameBoy */
+  padding: 22px;               /* keep bezel padding consistent */
+}
+
+.screen{
+  flex: 1 1 auto;
+  height: 100%;
+  overflow: hidden;            /* nothing can visually escape the screen */
+}
+
+/* every view fills the screen exactly */
+.content,
+.title-screen,
+.media-grid,
+.detail-view{
+  height: 100%;
+  min-height: 100%;
+}
+
+/* --- MAKE INSIDE LAYOUT NOT DEPEND ON VIEWPORT HEIGHT --- */
+
+/* this was a big one: 25vh changes based on browser height */
+.detail-image{
+  height: 160px;     /* fixed image area */
+  flex: 0 0 auto;
+}
+
+/* allow only the text area to scroll */
+.detail-view{
+  overflow: hidden;
+}
+
+.detail-content{
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+/* stop grid cards from scaling based on viewport height */
+.media-item{
+  min-height: 140px; /* instead of 15vh */
+}
+
+
+
+    </style>
+</head>
+<body>
+    <div class="gameboy-container">
+        <div class="power-indicator"></div>
+        <div class="brand">NINTENDO GAME BOY</div>
+        
+        <div class="screen-border">
+            <div class="screen">
+                <div class="scanlines"></div>
+                
+                <!-- Title Screen -->
+                <div class="content title-screen" id="titleScreen">
+                    <div class="title">MEDIA<br>AUTO<br>BIOGRAPHY</div>
+                    <div class="subtitle">EST. 2026</div>
+                    <div class="start-text">PRESS START</div>
+                    <div class="credit-text">MADE BY LENROY BRISSETT</div>
+
+                </div>
+
+                <!-- Media Grid -->
+                <div class="content media-grid" id="mediaGrid">
+                    <div class="media-item" data-media="music">
+                        <div class="media-icon">♪</div>
+                        <div class="media-name">MICHAEL<br>JACKSON</div>
+                    </div>
+                    <div class="media-item" data-media="tom-jerry">
+                        <div class="media-icon">◐◑</div>
+                        <div class="media-name">TOM &<br>JERRY</div>
+                    </div>
+                    <div class="media-item" data-media="adventure">
+                        <div class="media-icon">⚔</div>
+                        <div class="media-name">ADVENTURE<br>TIME</div>
+                    </div>
+                    <div class="media-item" data-media="gravity">
+                        <div class="media-icon">△</div>
+                        <div class="media-name">GRAVITY<br>FALLS</div>
+                    </div>
+                    <div class="media-item" data-media="nfs">
+                        <div class="media-icon">▶</div>
+                        <div class="media-name">NEED FOR<br>SPEED</div>
+                    </div>
+                    <div class="media-item" data-media="mk">
+                        <div class="media-icon">⚡</div>
+                        <div class="media-name">MORTAL<br>KOMBAT</div>
+                    </div>
+                    <div class="media-item" data-media="nate">
+                        <div class="media-icon">✎</div>
+                        <div class="media-name">BIG<br>NATE</div>
+                    </div>
+                    <div class="media-item" data-media="sports">
+                        <div class="media-icon">⛹</div>
+                        <div class="media-name">BASKETBALL<br>& TRACK</div>
+                    </div>
+                </div>
+
+                <!-- Detail View -->
+                <div class="content detail-view" id="detailView">
+                    <div class="detail-image" id="detailImage"></div>
+                    <div class="detail-header" id="detailTitle"></div>
+                    <div class="detail-content" id="detailContent"></div>
+                    <button class="back-button" id="backBtn">← BACK</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="dpad">
+                <button class="dpad-btn dpad-up"></button>
+                <button class="dpad-btn dpad-down"></button>
+                <button class="dpad-btn dpad-left"></button>
+                <button class="dpad-btn dpad-right"></button>
+                <div class="dpad-btn dpad-center"></div>
+            </div>
+            <div class="action-buttons">
+                <button class="action-btn">B</button>
+                <button class="action-btn">A</button>
+            </div>
+        </div>
+
+        <div class="start-select">
+            <button class="small-btn" id="selectBtn">SELECT</button>
+            <button class="small-btn" id="startBtn">START</button>
+        </div>
+    </div>
+
+    <script>
+        // ====================================
+        // EDIT YOUR IMAGE URLS HERE
+        // ====================================
+        const imageUrls = {
+            music: 'https://i.scdn.co/image/ab6761610000e5eb997cc9a4aec335d46c9481fd',
+            tomJerry: 'https://upload.wikimedia.org/wikipedia/en/b/b5/Tom_and_jerry_comedy_show_title.jpg',
+            adventureTime: 'https://media.wired.com/photos/593266104dc9b45ccec5da4b/3:2/w_2560%2Cc_limit/AdventureTime.jpg',
+            gravityFalls: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFQx3C7Ko5N0DFBFE6fpEf6JcW2nYFKdvPow&s',
+            needForSpeed: 'https://assetsio.gnwcdn.com/need_for_speed_heat_5.png?width=1200&height=630&fit=crop&enable=upscale&auto=webp',
+            mortalKombat: 'https://static0.thegamerimages.com/wordpress/wp-content/uploads/2020/10/Mortal-Kombat-1-cast-Cropped-1.jpg',
+            bigNate: 'https://www.andrewsmcmeel.com/wp-content/uploads/2020/02/big_nate_nick_unet-825x368.jpg',
+            sports: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800'
+        };
+        // ====================================
+
+        const mediaContent = {
+            'music': {
+                title: 'MICHAEL JACKSON',
+                image: imageUrls.music,
+                content: `Jackson was more than just music, he was a site for accumulating embodied cultural capital. Memorizing his lyrics and mimicking his dance moves required a "personal investment of time" and "work on oneself".`
+            },
+            'tom-jerry': {
+                title: 'TOM & JERRY',
+                image: imageUrls.tomJerry,
+                content: `THIS CLASSIC CARTOON WAS MY INTRODUCTION TO VISUAL STORYTELLING WITHOUT WORDS. THE SLAPSTICK COMEDY AND VISUAL GAGS TAUGHT ME TIMING AND HUMOR.
+
+WATCHING TOM AND JERRY CHASE EACH OTHER AROUND THE HOUSE ENTERTAINED ME FOR HOURS AND DEVELOPED MY APPRECIATION FOR PHYSICAL COMEDY AND CREATIVE PROBLEM-SOLVING.
+
+THE SHOW'S ABILITY TO CONVEY COMPLEX NARRATIVES WITHOUT DIALOGUE INFLUENCED HOW I UNDERSTAND NON-VERBAL COMMUNICATION.`
+            },
+            'adventure': {
+                title: 'ADVENTURE TIME',
+                image: imageUrls.adventureTime,
+                content: `ADVENTURE TIME DEFINED MY TRANSITION FROM CHILDHOOD TO ADOLESCENCE. FINN AND JAKE'S ADVENTURES IN THE LAND OF OOO TAUGHT ME ABOUT FRIENDSHIP, GROWING UP, AND DEALING WITH COMPLEX EMOTIONS.
+
+THE SHOW'S SURREAL HUMOR, DEEP LORE, AND PHILOSOPHICAL THEMES SHOWED ME THAT CARTOONS COULD BE SOPHISTICATED AND MEANINGFUL.
+
+IT ENCOURAGED ME TO BE CREATIVE, EMBRACE WEIRDNESS, AND UNDERSTAND THAT IT'S OKAY TO BE YOURSELF.`
+            },
+            'gravity': {
+                title: 'GRAVITY FALLS',
+                image: imageUrls.gravityFalls,
+                content: `GRAVITY FALLS INTRODUCED ME TO MYSTERY, CONSPIRACY THEORIES, AND DETAILED STORYTELLING. DIPPER AND MABEL'S SUMMER ADVENTURES TAUGHT ME ABOUT SIBLING RELATIONSHIPS AND CURIOSITY.
+
+THE SHOW'S HIDDEN CODES, CRYPTIC MESSAGES, AND INTRICATE PLOT MADE ME APPRECIATE ATTENTION TO DETAIL AND REWARDED CAREFUL OBSERVATION.
+
+IT SHOWED ME THAT STORIES COULD HAVE LAYERS AND THAT SEARCHING FOR HIDDEN MEANINGS COULD BE FUN AND REWARDING.`
+            },
+            'nfs': {
+                title: 'NEED FOR SPEED',
+                image: imageUrls.needForSpeed,
+                content: `NEED FOR SPEED INTRODUCED ME TO RACING GAMES AND COMPETITIVE GAMEPLAY. THE ADRENALINE RUSH OF HIGH-SPEED CHASES AND CUSTOMIZING CARS TAUGHT ME ABOUT STRATEGY AND PRECISION.
+
+THE GAME'S FOCUS ON OUTRUNNING COPS AND WINNING RACES DEVELOPED MY COMPETITIVE SPIRIT AND SHOWED ME THE IMPORTANCE OF QUICK DECISION-MAKING.
+
+IT CONNECTED MY LOVE FOR SPEED TO MY PASSION FOR SPRINTING IN REAL LIFE.`
+            },
+            'mk': {
+                title: 'MORTAL KOMBAT',
+                image: imageUrls.mortalKombat,
+                content: `MORTAL KOMBAT WAS MY INTRODUCTION TO FIGHTING GAMES AND COMPETITIVE GAMING CULTURE. LEARNING COMBOS, FATALITIES, AND CHARACTER MOVES TAUGHT ME DISCIPLINE AND PRACTICE.
+
+THE GAME'S DIVERSE CHARACTERS AND COMPLEX LORE INTRODUCED ME TO MARTIAL ARTS, MYTHOLOGY, AND STORYTELLING THROUGH GAMEPLAY.
+
+IT DEVELOPED MY HAND-EYE COORDINATION AND SHOWED ME THAT MASTERY REQUIRES DEDICATION AND REPETITION.`
+            },
+            'nate': {
+                title: 'BIG NATE',
+                image: imageUrls.bigNate,
+                content: `BIG NATE COMICS WERE MY GATEWAY TO READING FOR PLEASURE. NATE WRIGHT'S MISADVENTURES AT SCHOOL WERE RELATABLE AND HILARIOUS.
+
+THE COMIC STRIPS TAUGHT ME ABOUT HUMOR IN EVERYDAY SITUATIONS AND SHOWED ME THAT IT'S OKAY TO BE IMPERFECT AND MAKE MISTAKES.
+
+READING BIG NATE DEVELOPED MY LOVE FOR SEQUENTIAL ART AND INFLUENCED MY APPRECIATION FOR VISUAL STORYTELLING.`
+            },
+            'sports': {
+                title: 'BASKETBALL & TRACK',
+                image: imageUrls.sports,
+                content: `BASKETBALL AND SPRINTING SHAPED MY PHYSICAL IDENTITY AND TAUGHT ME ABOUT TEAMWORK, DISCIPLINE, AND PUSHING MY LIMITS.
+
+PLAYING BASKETBALL SHOWED ME THE IMPORTANCE OF COLLABORATION, STRATEGY, AND COMMUNICATION WITH TEAMMATES.
+
+SPRINTING TAUGHT ME ABOUT INDIVIDUAL EXCELLENCE, MENTAL TOUGHNESS, AND THE SATISFACTION OF BEATING PERSONAL RECORDS.
+
+THESE SPORTS DEVELOPED MY COMPETITIVE SPIRIT AND SHOWED ME THAT PHYSICAL ACTIVITY IS JUST AS IMPORTANT AS MENTAL STIMULATION.`
+            }
+        };
+
+        const titleScreen = document.getElementById('titleScreen');
+        const mediaGrid = document.getElementById('mediaGrid');
+        const detailView = document.getElementById('detailView');
+        const startBtn = document.getElementById('startBtn');
+        const backBtn = document.getElementById('backBtn');
+        const mediaItems = document.querySelectorAll('.media-item');
+
+        startBtn.addEventListener('click', () => {
+            titleScreen.style.display = 'none';
+            mediaGrid.classList.add('active');
+            mediaGrid.style.display = 'grid';
+        });
+
+        mediaItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const mediaKey = item.dataset.media;
+                const media = mediaContent[mediaKey];
+                
+                document.getElementById('detailTitle').textContent = media.title;
+                document.getElementById('detailContent').textContent = media.content;
+                document.getElementById('detailImage').style.backgroundImage = `url('${media.image}')`;
+                
+                mediaGrid.classList.remove('active');
+                mediaGrid.style.display = 'none';
+                detailView.classList.add('active');
+            });
+        });
+
+        backBtn.addEventListener('click', () => {
+            detailView.classList.remove('active');
+            detailView.style.display = 'none';
+            mediaGrid.classList.add('active');
+            mediaGrid.style.display = 'grid';
+        });
+
+        // Add action button functionality
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.textContent === 'A' && detailView.classList.contains('active')) {
+                    backBtn.click();
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
